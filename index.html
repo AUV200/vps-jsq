@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-theme="dark">
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -538,7 +538,6 @@
 
   /* ---------- 主题 ---------- */
   var root = document.documentElement;
-  var prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
   function applyTheme(dark){
     root.setAttribute("data-theme", dark ? "dark" : "light");
     var btn = $("themeToggle");
@@ -546,7 +545,7 @@
     btn.setAttribute("aria-pressed", dark ? "true" : "false");
     btn.setAttribute("title", dark ? "当前深色，点一下切浅色" : "当前浅色，点一下切深色");
   }
-  applyTheme(prefersDark);
+  applyTheme(true);
   $("themeToggle").addEventListener("click", function(){
     applyTheme(root.getAttribute("data-theme") !== "dark");
   });

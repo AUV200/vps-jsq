@@ -4,13 +4,9 @@
 
 纯静态单文件网页：只有一个 `index.html`，无依赖、无构建步骤，所有计算都在浏览器本地完成，不上传任何数据。
 
-[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/AUV200/vps-jsq)
-
-> ☝️ 点这个按钮可以**一键部署到 Cloudflare**：登录自己的 CF 账号后按提示点几下即可，CF 会自动复制本仓库并部署成 Workers 站点。
-
 ## 🖼️ 界面预览
 
-![网页界面](preview.png)
+![网页界面](docs/screenshots/preview.png)
 
 ## ✨ 功能
 
@@ -50,7 +46,9 @@
 
 ### 方式零：CF 一键部署（最省事）
 
-点本页顶部的 **Deploy to Cloudflare** 按钮，登录自己的 CF 账号，按提示确认后 CF 会自动把本仓库复制到你的 GitHub 并部署为 Workers 站点，全程不用敲命令。部署完在 CF 控制台能看到分配的域名，绑自己的域名在项目设置里添加即可。
+[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/AUV200/vps-jsq)
+
+点上面这个按钮，登录自己的 CF 账号，按提示点几下确认即可：CF 会自动把本仓库复制到你的 GitHub 并部署为 Workers 站点，全程不用敲命令。部署完在 CF 控制台能看到分配的域名，绑自己的域名在项目设置里添加即可。
 
 ### 方式一：Cloudflare Pages（推荐，免费）
 
@@ -102,6 +100,12 @@ docker build -t vps-jsq .
 docker run -d --name vps-jsq -p 8080:80 --restart unless-stopped vps-jsq
 ```
 
+**直接拉现成镜像（免构建）：** 代码推送到 GitHub 后，Actions 会自动把镜像推到 GHCR，之后在任何装了 Docker 的机器上一行就能跑：
+
+```bash
+docker run -d --name vps-jsq -p 8080:80 --restart unless-stopped ghcr.io/auv200/vps-jsq:latest
+```
+
 常用管理命令：
 
 ```bash
@@ -120,17 +124,18 @@ docker compose logs -f   # 看访问日志
 
 ## 📁 文件说明
 
-| 文件 | 说明 |
+| 文件 / 文件夹 | 说明 |
 | --- | --- |
-| `index.html` | 全部功能都在这一个文件里 |
-| `preview.png` | README 里的界面预览图 |
+| `index.html` | 全部功能都在这一个文件里（放根目录，GitHub Pages 直接发布它） |
+| `docs/screenshots/` | README 用的界面截图，`preview.png` 在这里面 |
+| `.github/workflows/` | 自动构建脚本：推送代码后自动把 Docker 镜像构建好并推送到 GHCR（`ghcr.io/auv200/vps-jsq`） |
 | `Dockerfile` / `docker-compose.yml` | Docker 部署用 |
 | `wrangler.toml` | Cloudflare Workers 部署用 |
-| `LICENSE` | MIT 许可证 |
+| `LICENSE` | Apache-2.0 许可证（长版，含专利授权、商用与免责条款） |
 
 ## 📝 许可证
 
-MIT。功能创意源自 [verkyer/vps-jsq](https://github.com/verkyer/vps-jsq)（Apache-2.0），本仓库为独立实现，未复制其代码与排版。
+本项目采用 **Apache License 2.0**，全文见 `LICENSE` 文件，其中对专利授权、商用、再分发条件、免责与责任限制都有详细规定。功能创意源自 [verkyer/vps-jsq](https://github.com/verkyer/vps-jsq)（同为 Apache-2.0），本仓库为独立实现，未复制其代码与排版。
 
 ---
 
