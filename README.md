@@ -2,7 +2,7 @@
 
 一台预付费 VPS 还剩多少钱？输入续费价格、付款周期和到期日，立刻算出**剩余价值（人民币）**、剩余天数和出手总价。
 
-纯静态单文件网页：只有一个 `index.html`，无依赖、无构建步骤，所有计算都在浏览器本地完成，不上传任何数据。
+纯静态网页：`index.html` + `style.css` + `app.js` 三个文件，无依赖、无构建步骤，所有计算都在浏览器本地完成，不上传任何数据。
 
 ## 🖼️ 界面预览
 
@@ -119,14 +119,16 @@ docker compose logs -f   # 看访问日志
 
 - **GitHub Pages**：仓库 Settings → Pages → Source 选 `main` 分支、根目录 `/`，保存后自动上线。
 - **Vercel / Netlify / EdgeOne Pages**：导入仓库，框架选无、构建命令留空、输出目录填根目录。
-- **普通 Web 服务器**：把 `index.html` 放到网站根目录即可（Nginx、Apache、Caddy 都行）。
+- **普通 Web 服务器**：把 `index.html`、`style.css`、`app.js` 三个文件放到网站根目录即可（Nginx、Apache、Caddy 都行）。
 - **本地预览**：在仓库目录执行 `npx serve .` 或 `python3 -m http.server`，浏览器打开提示的地址。
 
 ## 📁 文件说明
 
 | 文件 / 文件夹 | 说明 |
 | --- | --- |
-| `index.html` | 全部功能都在这一个文件里（放根目录，GitHub Pages 直接发布它） |
+| `index.html` | 页面结构（放根目录，GitHub Pages 直接发布它） |
+| `style.css` | 全部样式：黑金主题、深 / 浅色、响应式排版 |
+| `app.js` | 全部逻辑：剩余价值计算、实时汇率、复制与分享图 |
 | `docs/screenshots/` | README 用的界面截图，`preview.png` 在这里面 |
 | `.github/workflows/` | 自动构建脚本：推送代码后自动把 Docker 镜像构建好并推送到 GHCR（`ghcr.io/auv200/vps-jsq`） |
 | `Dockerfile` / `docker-compose.yml` | Docker 部署用 |
@@ -135,7 +137,7 @@ docker compose logs -f   # 看访问日志
 
 ## 📝 许可证
 
-本项目采用 **Apache License 2.0**，全文见 `LICENSE` 文件，其中对专利授权、商用、再分发条件、免责与责任限制都有详细规定!
+本项目采用 **Apache License 2.0**，全文见 `LICENSE` 文件，其中对专利授权、商用、再分发条件、免责与责任限制都有详细规定。功能创意源自 [verkyer/vps-jsq](https://github.com/verkyer/vps-jsq)（同为 Apache-2.0），本仓库为独立实现，未复制其代码与排版。
 
 ---
 
