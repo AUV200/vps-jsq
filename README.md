@@ -135,7 +135,7 @@ docker compose logs -f   # 看访问日志
 
 ## 📝 许可证
 
-本项目采用 **Apache License 2.0**，全文见 `LICENSE` 文件，其中对专利授权、商用、再分发条件、免责与责任限制都有详细规定。功能创意源自 [verkyer/vps-jsq](https://github.com/verkyer/vps-jsq)（同为 Apache-2.0），本仓库为独立实现，未复制其代码与排版。
+本项目采用 **Apache License 2.0**，全文见 `LICENSE` 文件，其中对专利授权、商用、再分发条件、免责与责任限制都有详细规定!
 
 ---
 
