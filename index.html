@@ -1,0 +1,927 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>VPS 剩余价值计算器</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;900&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet" />
+<script src="https://cdn.jsdelivr.net/npm/html-to-image@1.11.13/dist/html-to-image.min.js"></script>
+<style>
+  :root{
+    --bg:#FAF6EC;
+    --bg-grad:#FAF6EC;
+    --surface:#ffffff;
+    --surface-2:#F7F1E3;
+    --ink:#1A1812;
+    --ink-2:#5C5546;
+    --ink-3:#8A8170;
+    --line:#E6D9B8;
+    --hero-1:#FFFEF9;
+    --hero-2:#FFFEF9;
+    --hero-ink:#1A1812;
+    --hero-sub:#7A6F52;
+    --hero-border:rgba(184,145,47,.45);
+    --hero-track:rgba(184,145,47,.18);
+    --hero-fill:#B8912F;
+    --hero-line:rgba(184,145,47,.22);
+    --accent:#C9A227;
+    --accent-ink:#1A1812;
+    --accent-soft:#F3EAD0;
+    --gold:#B8912F;
+    --violet:#B8912F;
+    --danger:#B42318;
+    --pos:#4C7A3F;
+    --neg:#B42318;
+    --shadow:0 8px 20px rgba(26,24,18,.08);
+    --radius:14px;
+  }
+  html[data-theme="dark"]{
+    --bg:#0B0B0E;
+    --bg-grad:#0B0B0E;
+    --surface:#15151B;
+    --surface-2:#101014;
+    --ink:#F5F0E0;
+    --ink-2:#C9C0A8;
+    --ink-3:#A89F8D;
+    --line:rgba(232,193,90,.28);
+    --hero-1:#0F0F13;
+    --hero-2:#0F0F13;
+    --hero-ink:#F5F0E0;
+    --hero-sub:#A89F8D;
+    --hero-border:rgba(232,193,90,.35);
+    --hero-track:rgba(232,193,90,.18);
+    --hero-fill:#E8C15A;
+    --hero-line:rgba(232,193,90,.20);
+    --accent:#E8C15A;
+    --accent-ink:#0B0B0E;
+    --accent-soft:#262012;
+    --gold:#F2CE6B;
+    --violet:#E8C15A;
+    --shadow:0 14px 32px rgba(0,0,0,.45);
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0;
+    font-family:"Noto Sans SC",system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
+    color:var(--ink);
+    background:var(--bg);
+    min-height:100vh;
+    padding:10px 10px calc(18px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+  }
+  button,[role="button"],select,input:not([type="checkbox"],[type="radio"]){min-height:2rem}
+  .mono{font-family:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;font-variant-numeric:tabular-nums}
+  .wrap{max-width:720px;margin:0 auto}
+
+  /* ---------- header ---------- */
+  header.top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 2px 10px}
+  .brand{display:flex;gap:9px;align-items:center;min-width:0}
+  .mark{width:34px;height:34px;flex:none;border-radius:9px;background:#1A1812;color:#E8C15A;display:grid;place-items:center;box-shadow:var(--shadow);border:1px solid rgba(184,145,47,.35)}
+  html[data-theme="dark"] .mark{background:#15151B;color:#E8C15A;border-color:rgba(232,193,90,.35)}
+  .mark svg{width:19px;height:19px}
+  h1{font-size:18px;line-height:1.2;margin:0;font-weight:900;letter-spacing:.01em}
+  .sub{margin:2px 0 0;font-size:13px;color:var(--ink-2);line-height:1.35}
+  .theme-btn{
+    flex:none;display:flex;align-items:center;gap:2px;width:66px;height:34px;padding:3px;
+    border:1.5px solid var(--line);background:var(--surface);border-radius:999px;cursor:pointer;
+    box-shadow:0 2px 6px rgba(26,24,18,.08);
+  }
+  .theme-btn:active{transform:scale(.96)}
+  .theme-opt{
+    flex:1;height:26px;display:grid;place-items:center;border-radius:999px;color:var(--ink-3);
+    transition:background .18s,color .18s;
+  }
+  .theme-opt svg{width:16px;height:16px;display:block}
+  /* 浅色模式：小太阳亮起 */
+  html[data-theme="light"] .opt-sun{background:#C9A227;color:#1A1812;box-shadow:0 2px 8px rgba(184,145,47,.35)}
+  html[data-theme="light"] .opt-moon{color:#8A8170}
+  /* 深色模式：小月亮亮起 */
+  html[data-theme="dark"] .opt-moon{background:#E8C15A;color:#0B0B0E;box-shadow:0 2px 8px rgba(0,0,0,.35)}
+  html[data-theme="dark"] .opt-sun{color:#A89F8D}
+
+  /* ---------- hero result ---------- */
+  .hero{
+    background:var(--hero-1);
+    color:var(--hero-ink);border-radius:16px;padding:14px 16px 12px;
+    box-shadow:var(--shadow);position:relative;overflow:hidden;
+    border:1px solid var(--hero-border);
+  }
+  .hero::after{
+    content:"";position:absolute;right:-60px;top:-60px;width:170px;height:170px;border-radius:50%;
+    border:26px solid rgba(201,162,39,.06);pointer-events:none;
+  }
+  html[data-theme="dark"] .hero::after{border-color:rgba(232,193,90,.05)}
+  .hero-grid{display:flex;gap:12px;align-items:flex-start;justify-content:space-between;position:relative;z-index:1}
+  .hero-label{font-size:12.5px;font-weight:700;letter-spacing:.12em;color:var(--hero-sub);margin:0 0 3px}
+  .hero-value{display:flex;align-items:baseline;gap:3px;cursor:pointer;border-radius:8px;outline:none}
+  .hero-value:focus-visible{box-shadow:0 0 0 2px rgba(201,162,39,.8)}
+  .hero-value .yen{font-size:24px;font-weight:700;color:var(--gold)}
+  .hero-value .num{font-size:clamp(38px,8vw,52px);font-weight:800;line-height:1;letter-spacing:-.01em;color:var(--gold)}
+  .hero-hint{font-size:12.5px;color:var(--hero-sub);margin-top:5px}
+  .copy-tip{display:inline-block;background:#E8C15A;color:#1A1812;font-size:12px;font-weight:700;border-radius:6px;padding:2px 8px;margin-left:6px;opacity:0;transform:translateY(2px);transition:.18s}
+  .copy-tip.show{opacity:1;transform:none}
+  .ring-wrap{flex:none;text-align:center}
+  .ring{width:66px;height:66px;transform:rotate(-90deg)}
+  .ring .track{stroke:var(--hero-track)}
+  .ring .fill{stroke:var(--hero-fill);stroke-linecap:round;transition:stroke-dashoffset .6s ease}
+  .ring-pct{margin-top:-45px;font-size:17px;font-weight:800;color:var(--gold)}
+  .ring-cap{margin-top:19px;font-size:12px;color:var(--hero-sub);font-weight:700;letter-spacing:.06em}
+  .hero-stats{
+    position:relative;z-index:1;display:grid;grid-template-columns:repeat(4,1fr);gap:8px;
+    margin-top:12px;padding-top:10px;border-top:1px solid var(--hero-line);
+  }
+  .stat .k{font-size:12px;color:var(--hero-sub);font-weight:700;letter-spacing:.05em;margin-bottom:2px}
+  .stat .v{font-size:16.5px;font-weight:800;line-height:1.15;word-break:break-all}
+  .stat .v small{font-size:12px;font-weight:700;color:var(--hero-sub)}
+  .timeline{position:relative;z-index:1;margin-top:10px}
+  .tl-bar{height:5px;border-radius:99px;background:var(--hero-track);position:relative}
+  .tl-fill{position:absolute;inset:0 auto 0 0;width:0%;border-radius:99px;background:var(--hero-fill);transition:width .6s ease}
+  .tl-ends{display:flex;justify-content:space-between;margin-top:5px;font-size:12.5px;color:var(--hero-sub);font-weight:600}
+  .tl-ends b{color:var(--hero-ink);font-weight:700}
+
+  /* ---------- sections ---------- */
+  .sec-title{display:flex;align-items:center;gap:7px;margin:14px 2px 7px;font-size:13.5px;font-weight:900;letter-spacing:.08em;color:var(--ink-2)}
+  .sec-title::after{content:"";flex:1;height:1px;background:var(--line)}
+  .sec-title .n{display:grid;place-items:center;width:20px;height:20px;border-radius:5px;background:var(--ink);color:var(--bg);font-size:12px;letter-spacing:0}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:12px;box-shadow:0 2px 10px rgba(0,0,0,.05)}
+  .grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+  .field{min-width:0}
+  input,select,textarea{max-width:100%}
+  input[type="date"].din{min-width:0}
+  .field label{display:flex;justify-content:space-between;align-items:baseline;font-size:13px;font-weight:700;color:var(--ink-2);letter-spacing:.04em;margin-bottom:5px}
+  .field label .preview{color:var(--ink-3);font-weight:700}
+  .money{display:flex;align-items:stretch;border:1.5px solid var(--line);border-radius:10px;background:var(--surface-2);overflow:hidden;transition:border-color .15s}
+  .money:focus-within{border-color:var(--accent);background:var(--surface)}
+  .money .sym{display:grid;place-items:center;padding:0 3px 0 10px;font-weight:700;color:var(--ink-3);font-size:15px;min-width:26px}
+  .money input{flex:1;min-width:0;border:0;background:transparent;font-size:17px;font-weight:700;color:var(--ink);padding:7px 10px 7px 2px;outline:none}
+  select.sel{
+    width:100%;border:1.5px solid var(--line);border-radius:10px;background:var(--surface-2);color:var(--ink);
+    font-size:15px;font-weight:700;padding:7px 10px;outline:none;cursor:pointer;appearance:none;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%238A8170' stroke-width='3'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat:no-repeat;background-position:right 10px center;
+  }
+  select.sel:focus{border-color:var(--accent);background-color:var(--surface)}
+  input[type="date"].din{
+    width:100%;border:1.5px solid var(--line);border-radius:10px;background:var(--surface-2);color:var(--ink);
+    font-size:15px;font-weight:600;padding:7px 10px;outline:none;color-scheme:light;
+  }
+  html[data-theme="dark"] input[type="date"].din{color-scheme:dark}
+  input[type="date"].din:focus{border-color:var(--accent);background:var(--surface)}
+  .invalid{border-color:var(--danger)!important;box-shadow:0 0 0 3px rgba(180,35,24,.14)}
+
+  .cycles{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+  .cycles label{position:relative;display:block;cursor:pointer}
+  .cycles input{
+    appearance:none;-webkit-appearance:none;position:absolute;inset:0;width:100%;height:100%;margin:0;
+    border:1.5px solid var(--line);border-radius:9px;background:var(--surface-2);cursor:pointer;transition:.15s;
+  }
+  .cycles input:checked{background:var(--accent);border-color:var(--accent)}
+  .cycles input:focus-visible{box-shadow:0 0 0 3px rgba(201,162,39,.30);outline:none}
+  .chip{
+    position:relative;pointer-events:none;display:grid;place-items:center;min-height:36px;
+    font-size:14px;font-weight:700;color:var(--ink-2);padding:4px 2px;text-align:center;
+  }
+  .chip small{display:block;font-size:11px;font-weight:600;color:var(--ink-3);margin-top:0}
+  .cycles input:checked + .chip{color:#1A1812}
+  .cycles input:checked + .chip small{color:rgba(26,24,18,.72)}
+  html[data-theme="dark"] .cycles input:checked + .chip{color:#0B0B0E}
+  html[data-theme="dark"] .cycles input:checked + .chip small{color:rgba(11,11,14,.72)}
+
+  .rate-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .rate-box{display:flex;align-items:center;gap:6px;flex:1;min-width:190px;border:1.5px solid var(--line);border-radius:10px;background:var(--surface-2);padding:2px 5px 2px 10px}
+  .rate-box:focus-within{border-color:var(--accent);background:var(--surface)}
+  .rate-box .eq{font-size:13.5px;color:var(--ink-2);font-weight:700;white-space:nowrap}
+  .rate-box input{flex:1;min-width:60px;border:0;background:transparent;font-size:16.5px;font-weight:800;color:var(--gold);outline:none;padding:5px 2px}
+  .refresh-btn{
+    display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line);background:var(--surface);
+    color:var(--ink-2);font-size:13.5px;font-weight:700;border-radius:9px;padding:6px 10px;cursor:pointer;min-height:32px;white-space:nowrap;
+  }
+  .refresh-btn:active{transform:scale(.97)}
+  .refresh-btn svg{width:13px;height:13px}
+  .refresh-btn.spinning svg{animation:spin .8s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .rate-note{font-size:12.5px;color:var(--ink-3);line-height:1.45;margin:6px 0 0}
+  .rate-note a{color:var(--ink-2)}
+
+  /* ---------- quote ---------- */
+  .quote-grid{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px;align-items:end}
+  .swap{align-self:center;width:28px;height:28px;border-radius:50%;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;font-weight:900;font-size:14.5px;margin-bottom:3px}
+  .q-input{display:flex;align-items:center;border:1.5px solid var(--line);border-radius:10px;background:var(--surface-2);overflow:hidden}
+  .q-input:focus-within{border-color:var(--accent);background:var(--surface)}
+  .q-input .pfx{padding-left:10px;font-weight:800;color:var(--ink-3);font-size:15px}
+  .q-input input{flex:1;min-width:0;border:0;background:transparent;font-size:17px;font-weight:800;padding:7px 8px 7px 3px;outline:none;color:var(--ink)}
+  #premiumInput.pos{color:var(--pos)} #premiumInput.neg{color:var(--neg)}
+  #salePriceInput{color:var(--violet)}
+  html[data-theme="dark"] #salePriceInput{color:#E8C15A}
+  .quote-hint{margin:7px 2px 0;font-size:13px;color:var(--ink-3);line-height:1.45}
+
+  /* ---------- actions ---------- */
+  .actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:7px;border-radius:11px;
+    font-size:15px;font-weight:800;padding:9px 12px;cursor:pointer;border:1.5px solid transparent;min-height:40px;transition:.15s;
+  }
+  .btn:active{transform:scale(.98)}
+  .btn svg{width:15px;height:15px;flex:none}
+  .btn-primary{background:#1A1812;color:#FAF6EC}
+  html[data-theme="dark"] .btn-primary{background:#F5F0E0;color:#0B0B0E}
+  .btn-accent{background:var(--accent);color:var(--accent-ink)}
+  .btn.done{background:var(--pos);color:#fff}
+  .formula{margin:10px 4px 0;font-size:12.5px;color:var(--ink-3);line-height:1.55;text-align:center}
+  .formula b{color:var(--ink-2)}
+  .site-foot{margin:20px 4px 2px;display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;font-size:13.5px;color:var(--ink-2);line-height:1.4}
+  .site-foot a{display:inline-flex;align-items:center;gap:5px;color:var(--ink);font-weight:700;text-decoration:none;border-radius:6px;padding:2px 4px;margin:-2px -2px}
+  .site-foot a:hover{color:var(--gold);text-decoration:underline;text-underline-offset:3px}
+  .site-foot a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  .site-foot a svg{width:18px;height:18px;flex:none;display:block}
+
+  /* ---------- toast & modal ---------- */
+  .toast{
+    position:fixed;left:50%;bottom:calc(26px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+    transform:translate(-50%,16px);background:var(--ink);color:var(--bg);font-size:14px;font-weight:700;
+    padding:10px 18px;border-radius:99px;opacity:0;pointer-events:none;transition:.22s;z-index:60;box-shadow:var(--shadow);white-space:nowrap;
+  }
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+  .modal{position:fixed;inset:0;z-index:50;background:rgba(5,5,7,.90);backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;padding:18px}
+  .modal.open{display:flex}
+  .modal-box{width:100%;max-width:560px;text-align:center}
+  .modal-box img{width:100%;height:auto;border-radius:14px;box-shadow:0 24px 60px rgba(0,0,0,.5);background:#fff}
+  .modal-loading{color:#F5F0E0;font-size:15px;font-weight:700;padding:50px 0}
+  .modal-actions{display:flex;gap:10px;justify-content:center;margin-top:16px;flex-wrap:wrap}
+  .modal-actions .btn{min-height:46px;padding:10px 20px}
+  .btn-ghost{background:transparent;border-color:rgba(255,255,255,.4);color:#fff}
+  .modal-tip{color:rgba(255,255,255,.55);font-size:13px;margin-top:10px}
+
+  /* ---------- share card (offscreen, for image export) ---------- */
+  .share-stage{position:fixed;left:-9999px;top:0;width:720px;pointer-events:none}
+  .share-card{
+    width:720px;background:#0B0B0E;color:#F5F0E0;
+    border-radius:28px;padding:44px 46px 36px;font-family:"Noto Sans SC",sans-serif;
+    border:1px solid rgba(232,193,90,.35);
+  }
+  .share-card .sc-top{display:flex;justify-content:space-between;align-items:center}
+  .share-card .sc-brand{font-size:19px;font-weight:900;letter-spacing:.06em}
+  .share-card .sc-date{font-size:14px;color:#A89F8D;font-weight:600}
+  .share-card .sc-label{margin-top:34px;font-size:14px;font-weight:700;letter-spacing:.16em;color:#A89F8D}
+  .share-card .sc-value{font-size:96px;font-weight:800;line-height:1.05;margin-top:4px;color:#E8C15A}
+  .share-card .sc-value span{font-size:44px;color:#E8C15A;font-weight:500}
+  .share-card .sc-orig{font-size:17px;color:#EDE6D6;margin-top:6px;font-weight:600}
+  .share-card .sc-bar{height:10px;border-radius:99px;background:rgba(232,193,90,.18);margin-top:30px;overflow:hidden}
+  .share-card .sc-fill{height:100%;border-radius:99px;background:#E8C15A}
+  .share-card .sc-rows{margin-top:26px;display:grid;grid-template-columns:1fr 1fr;gap:14px 30px}
+  .share-card .sc-row{display:flex;justify-content:space-between;border-bottom:1px dashed rgba(232,193,90,.22);padding-bottom:9px;font-size:16.5px}
+  .share-card .sc-row .k{color:#A89F8D;font-weight:600}
+  .share-card .sc-row .v{font-weight:800}
+  .share-card .sc-foot{margin-top:28px;font-size:12.5px;color:rgba(245,240,224,.45)}
+
+  @media (max-width:640px){
+    body{padding:8px 8px calc(16px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)))}
+    h1{font-size:17px}
+    .sub{font-size:12.5px}
+    .hero{padding:12px 13px 10px;border-radius:14px}
+    .hero-value .num{font-size:40px}
+    .hero-value .yen{font-size:22px}
+    .ring{width:58px;height:58px}
+    .ring-pct{margin-top:-40px;font-size:15.5px}
+    .ring-cap{margin-top:16px;font-size:11.5px}
+    .hero-stats{grid-template-columns:repeat(4,1fr);gap:6px}
+    .stat .v{font-size:14.5px}
+    .stat .k{font-size:11.5px}
+    .card{padding:10px}
+    .cycles{grid-template-columns:repeat(3,1fr)}
+    .grid2{grid-template-columns:1fr 1fr;gap:8px}
+    select.sel{font-size:14px;padding:7px 22px 7px 8px;background-position:right 7px center}
+    .money input{font-size:16px}
+    .quote-grid{grid-template-columns:1fr auto 1fr;gap:6px}
+    .swap{width:24px;height:24px;font-size:13px}
+    .actions{grid-template-columns:1fr 1fr}
+    .btn{font-size:14px;padding:8px 8px;min-height:38px}
+  }
+  @media (max-width:380px){
+    .hero-stats{grid-template-columns:repeat(2,1fr);gap:8px 6px}
+    .quote-grid{grid-template-columns:1fr;gap:6px}
+    .swap{transform:rotate(90deg);justify-self:center;margin:0}
+    .actions{grid-template-columns:1fr}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *{transition:none!important;animation:none!important}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <div class="brand">
+      <div class="mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 7.5h.01M7 16.5h.01"/></svg>
+      </div>
+      <div>
+        <h1>VPS 剩余价值计算器</h1>
+        <p class="sub">续费价按天折算，出手 / 接手报价一算便知</p>
+      </div>
+    </div>
+    <button type="button" class="theme-btn" id="themeToggle" aria-label="切换深色模式" aria-pressed="false" title="点一下切换浅色 / 深色">
+      <span class="theme-opt opt-sun" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M6.76 4.84l-1.8-1.79-1.41 1.41 1.79 1.79 1.42-1.41zM4 10.5H1v2h3v-2zm9-9.95h-2V3.5h2V.55zm7.45 3.91l-1.41-1.41-1.79 1.79 1.41 1.41 1.79-1.79zm-3.21 13.7l1.79 1.8 1.41-1.41-1.8-1.79-1.4 1.4zM20 10.5v2h3v-2h-3zm-8-5c-3.31 0-6 2.69-6 6s2.69 6 6 6 6-2.69 6-6-2.69-6-6-6zm-1 16.95h2V19.5h-2v2.95zm-7.45-3.91l1.41 1.41 1.79-1.8-1.41-1.41-1.79 1.8z"/></svg>
+      </span>
+      <span class="theme-opt opt-moon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3a9 9 0 1 0 9 9c0-.46-.04-.92-.1-1.36a5.389 5.389 0 0 1-4.4 2.26 5.403 5.403 0 0 1-3.14-9.8c-.44-.06-.9-.1-1.36-.1z"/></svg>
+      </span>
+    </button>
+  </header>
+
+  <!-- 结果总览 -->
+  <section class="hero" aria-live="polite">
+    <div class="hero-grid">
+      <div style="min-width:0">
+        <p class="hero-label">剩余价值 · 人民币</p>
+        <div class="hero-value" id="finalValueBox" role="button" tabindex="0" title="点击复制金额" aria-label="剩余价值金额，点击复制">
+          <span class="yen">¥</span><span class="num mono" id="finalValue">0.00</span>
+        </div>
+        <div class="hero-hint">点击金额可复制<span class="copy-tip" id="amountCopyTip">已复制</span></div>
+      </div>
+      <div class="ring-wrap" aria-hidden="true">
+        <svg class="ring" viewBox="0 0 92 92">
+          <circle class="track" cx="46" cy="46" r="40" fill="none" stroke-width="8"/>
+          <circle class="fill" id="ringFill" cx="46" cy="46" r="40" fill="none" stroke-width="8" stroke-dasharray="251.3" stroke-dashoffset="251.3"/>
+        </svg>
+        <div class="ring-pct mono" id="progressText">0%</div>
+        <div class="ring-cap">本周期剩余</div>
+      </div>
+    </div>
+    <div class="hero-stats">
+      <div class="stat"><div class="k">剩余天数</div><div class="v mono"><span id="daysRemaining">0</span> <small>天</small></div></div>
+      <div class="stat"><div class="k">折合原币</div><div class="v mono" id="originalCurrencyValue">0.00 USD</div></div>
+      <div class="stat"><div class="k">每天成本</div><div class="v mono" id="dailyCost">¥0.00</div></div>
+      <div class="stat"><div class="k">续费总价</div><div class="v mono" id="totalPriceCNY">¥0.00</div></div>
+    </div>
+    <div class="timeline">
+      <div class="tl-bar"><div class="tl-fill" id="progressBar"></div></div>
+      <div class="tl-ends"><span>交易日 <b class="mono" id="tlTrade">—</b></span><span>到期日 <b class="mono" id="tlDue">—</b></span></div>
+    </div>
+  </section>
+
+  <!-- 参数 -->
+  <h2 class="sec-title"><span class="n">1</span>续费参数</h2>
+  <section class="card">
+    <div class="grid2">
+      <div class="field">
+        <label for="price">续费价格 <span class="preview mono" id="priceCNYPreview">≈ 0.00 元</span></label>
+        <div class="money">
+          <span class="sym mono" id="symbolDisplay">$</span>
+          <input type="number" id="price" class="mono" step="any" min="0" placeholder="0.00" inputmode="decimal" />
+        </div>
+      </div>
+      <div class="field">
+        <label for="currency">币种</label>
+        <select id="currency" class="sel">
+          <option value="CNY">CNY · 人民币</option>
+          <option value="USD" selected>USD · 美元</option>
+          <option value="EUR">EUR · 欧元</option>
+          <option value="GBP">GBP · 英镑</option>
+          <option value="JPY">JPY · 日元</option>
+          <option value="KRW">KRW · 韩元</option>
+          <option value="AUD">AUD · 澳元</option>
+          <option value="HKD">HKD · 港元</option>
+          <option value="TWD">TWD · 新台币</option>
+          <option value="CAD">CAD · 加拿大元</option>
+          <option value="SGD">SGD · 新加坡元</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="field" style="margin-top:10px">
+      <label>付款周期</label>
+      <div class="cycles" role="radiogroup" aria-label="付款周期">
+        <label><input type="radio" name="cycle" value="30" /><span class="chip">月付<small>30 天</small></span></label>
+        <label><input type="radio" name="cycle" value="90" /><span class="chip">季付<small>90 天</small></span></label>
+        <label><input type="radio" name="cycle" value="180" /><span class="chip">半年付<small>180 天</small></span></label>
+        <label><input type="radio" name="cycle" value="365" checked /><span class="chip">年付<small>365 天</small></span></label>
+        <label><input type="radio" name="cycle" value="730" /><span class="chip">两年付<small>730 天</small></span></label>
+        <label><input type="radio" name="cycle" value="1095" /><span class="chip">三年付<small>1095 天</small></span></label>
+      </div>
+    </div>
+
+    <div class="grid2" style="margin-top:10px">
+      <div class="field">
+        <label for="tradeDate">交易日期</label>
+        <input type="date" id="tradeDate" class="din mono" />
+      </div>
+      <div class="field">
+        <label for="dueDate">到期日期</label>
+        <input type="date" id="dueDate" class="din mono" />
+      </div>
+    </div>
+
+    <div class="field" style="margin-top:10px">
+      <label>人民币汇率（可手动修改）</label>
+      <div class="rate-row">
+        <div class="rate-box">
+          <span class="eq mono" id="rateEq">1 USD =</span>
+          <input type="number" id="customRate" class="mono" step="0.0001" min="0" placeholder="0.0000" inputmode="decimal" />
+          <span class="eq">CNY</span>
+        </div>
+        <button type="button" class="refresh-btn" id="refreshRateBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36M21 3v6h-6"/></svg>
+          <span id="apiRateDisplay">刷新汇率</span>
+        </button>
+      </div>
+      <p class="rate-note" id="rateNote">正在获取实时汇率… 同时请求多个数据源（含国内镜像），哪个先通就用哪个；也可直接在上方改成你成交用的汇率。</p>
+    </div>
+  </section>
+
+  <!-- 报价 -->
+  <h2 class="sec-title"><span class="n">2</span>成交报价</h2>
+  <section class="card">
+    <div class="quote-grid">
+      <div class="field">
+        <label for="premiumInput">溢价（元，可为负数）</label>
+        <div class="q-input"><span class="pfx">¥</span><input type="number" id="premiumInput" class="mono" step="0.01" placeholder="0.00" inputmode="decimal" /></div>
+      </div>
+      <div class="swap" aria-hidden="true">⇄</div>
+      <div class="field">
+        <label for="salePriceInput">总价（元）</label>
+        <div class="q-input"><span class="pfx">¥</span><input type="number" id="salePriceInput" class="mono" step="0.01" placeholder="0.00" inputmode="decimal" /></div>
+      </div>
+    </div>
+    <p class="quote-hint">两边联动：填溢价自动算总价，填总价自动反推溢价。总价 = 剩余价值 + 溢价；溢价为负即折价出。</p>
+  </section>
+
+  <div class="actions">
+    <button type="button" class="btn btn-primary" id="copyBtn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+      <span id="copyBtnLabel">复制文本详情</span>
+    </button>
+    <button type="button" class="btn btn-accent" id="imgBtn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-4.6-4.6a2 2 0 0 0-2.8 0L6 18"/></svg>
+      <span>生成分享图片</span>
+    </button>
+  </div>
+
+  <footer class="site-foot">
+    <span>本项目开源于</span>
+    <a href="https://github.com/AUV200/vps-jsq" target="_blank" rel="noopener noreferrer" aria-label="在 GitHub 打开项目 AUV200/vps-jsq">
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>
+      <span>GitHub</span>
+    </a>
+    <span aria-hidden="true">/</span>
+    <a href="https://auv8.top/" target="_blank" rel="noopener noreferrer" aria-label="打开 AUV Space">
+      <span>@AUV Space</span>
+    </a>
+  </footer>
+
+</div>
+
+<!-- 分享卡（导出用，屏幕外） -->
+<div class="share-stage" aria-hidden="true">
+  <div class="share-card" id="shareCard">
+    <div class="sc-top"><div class="sc-brand">VPS 剩余价值</div><div class="sc-date mono" id="scDate">—</div></div>
+    <div class="sc-label">剩余价值 · RMB</div>
+    <div class="sc-value mono"><span>¥</span><span style="font-size:96px;color:#E8C15A" id="scValue">0.00</span></div>
+    <div class="sc-orig mono" id="scOrig">≈ 0.00 USD</div>
+    <div class="sc-bar"><div class="sc-fill" id="scFill" style="width:0%"></div></div>
+    <div class="sc-rows">
+      <div class="sc-row"><span class="k">续费价格</span><span class="v mono" id="scPrice">—</span></div>
+      <div class="sc-row"><span class="k">付款周期</span><span class="v" id="scCycle">—</span></div>
+      <div class="sc-row"><span class="k">剩余天数</span><span class="v mono" id="scDays">—</span></div>
+      <div class="sc-row"><span class="k">到期日期</span><span class="v mono" id="scDue">—</span></div>
+      <div class="sc-row" id="scQuoteRow"><span class="k">溢价 / 总价</span><span class="v mono" id="scQuote">—</span></div>
+      <div class="sc-row"><span class="k">汇率</span><span class="v mono" id="scRate">—</span></div>
+    </div>
+    <div class="sc-foot">剩余价值 = 续费价格 ÷ 周期天数 × 剩余天数 × 汇率，剩余天数 = 到期日 − 交易日（向上取整）</div>
+  </div>
+</div>
+
+<!-- 图片预览弹窗 -->
+<div class="modal" id="imageModal" role="dialog" aria-modal="true" aria-label="生成的分享图片">
+  <div class="modal-box">
+    <div class="modal-loading" id="modalLoading">正在生成图片…</div>
+    <img id="generatedImage" alt="VPS 剩余价值分享卡片" style="display:none" />
+    <div class="modal-actions" id="modalActions" style="display:none">
+      <a class="btn btn-accent" id="downloadImgBtn" href="#" download="vps-value.png" style="text-decoration:none">下载图片</a>
+      <button type="button" class="btn btn-ghost" id="closeImageModalBtn">关闭</button>
+    </div>
+    <p class="modal-tip" id="modalTip" style="display:none">也可以长按 / 右键图片保存</p>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status">已复制到剪贴板</div>
+
+<script>
+(function(){
+  "use strict";
+  // 离线兜底汇率（1 单位外币 ≈ 多少 CNY），为 2026-12-08 的真实汇率，仅在接口不可用时使用
+  var FALLBACK_RATES = { USD:6.6797, EUR:7.2468, GBP:8.6723, JPY:0.0416, KRW:0.0051, AUD:4.3939, HKD:0.8527, TWD:0.2017, CAD:4.6912, SGD:5.1652, CNY:1 };
+  var FALLBACK_DATE = "2026-12-08";
+  var SYMBOLS = { USD:"$", EUR:"€", GBP:"£", JPY:"¥", CNY:"¥", HKD:"HK$", AUD:"A$", SGD:"S$", KRW:"₩", TWD:"NT$", CAD:"C$" };
+  var CYCLE_TEXT = { "30":"月付", "90":"季付", "180":"半年付", "365":"年付", "730":"两年付", "1095":"三年付" };
+  var RING_LEN = 251.3;
+
+  function $(id){ return document.getElementById(id); }
+  var els = {
+    price:$("price"), currency:$("currency"), dueDate:$("dueDate"), tradeDate:$("tradeDate"),
+    customRate:$("customRate"), symbol:$("symbolDisplay"), pricePreview:$("priceCNYPreview"),
+    finalValue:$("finalValue"), finalBox:$("finalValueBox"), origValue:$("originalCurrencyValue"),
+    days:$("daysRemaining"), daily:$("dailyCost"), totalCNY:$("totalPriceCNY"),
+    bar:$("progressBar"), ring:$("ringFill"), pct:$("progressText"),
+    tlTrade:$("tlTrade"), tlDue:$("tlDue"),
+    premium:$("premiumInput"), sale:$("salePriceInput"),
+    refreshBtn:$("refreshRateBtn"), apiLabel:$("apiRateDisplay"), rateEq:$("rateEq"), rateNote:$("rateNote"),
+    toast:$("toast"), copyTip:$("amountCopyTip")
+  };
+  var remainingCNY = 0, lastEdited = "premium", toastTimer = null;
+
+  /* ---------- 主题 ---------- */
+  var root = document.documentElement;
+  var prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+  function applyTheme(dark){
+    root.setAttribute("data-theme", dark ? "dark" : "light");
+    var btn = $("themeToggle");
+    btn.setAttribute("aria-label", dark ? "切换浅色模式" : "切换深色模式");
+    btn.setAttribute("aria-pressed", dark ? "true" : "false");
+    btn.setAttribute("title", dark ? "当前深色，点一下切浅色" : "当前浅色，点一下切深色");
+  }
+  applyTheme(prefersDark);
+  $("themeToggle").addEventListener("click", function(){
+    applyTheme(root.getAttribute("data-theme") !== "dark");
+  });
+
+  /* ---------- 日期默认 ---------- */
+  function fmt(d){ return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
+  function blackFriday(year){
+    var nov1 = new Date(year,10,1);
+    var firstThu = 1 + ((4 - nov1.getDay() + 7) % 7);
+    return new Date(year,10,firstThu + 21 + 1);
+  }
+  function nextBlackFriday(now){
+    var bf = blackFriday(now.getFullYear());
+    return now.getTime() < bf.getTime() ? bf : blackFriday(now.getFullYear()+1);
+  }
+  var today = new Date();
+  els.tradeDate.value = fmt(today);
+  els.dueDate.value = fmt(nextBlackFriday(today));
+
+  /* ---------- 工具 ---------- */
+  function showToast(msg){
+    els.toast.textContent = msg;
+    els.toast.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ els.toast.classList.remove("show"); }, 2000);
+  }
+  function copyText(text, done){
+    function fallback(){
+      var ta = document.createElement("textarea");
+      ta.value = text; ta.setAttribute("readonly",""); ta.style.position="fixed"; ta.style.opacity="0";
+      document.body.appendChild(ta); ta.select();
+      try{ document.execCommand("copy"); }catch(e){}
+      document.body.removeChild(ta); if(done) done();
+    }
+    if (navigator.clipboard && window.isSecureContext){
+      navigator.clipboard.writeText(text).then(function(){ if(done) done(); }).catch(fallback);
+    } else fallback();
+  }
+  function cycleDays(){
+    var r = document.querySelector('input[name="cycle"]:checked');
+    return r ? parseInt(r.value,10) : 365;
+  }
+  function cycleText(){
+    var r = document.querySelector('input[name="cycle"]:checked');
+    return r ? (CYCLE_TEXT[r.value] || r.value+"天") : "年付";
+  }
+  function validate(el, allowNeg){
+    var raw = el.value.trim();
+    if (raw === ""){ el.classList.remove("invalid"); return true; }
+    var v = parseFloat(raw);
+    var ok = isFinite(v) && (allowNeg || v >= 0);
+    el.classList.toggle("invalid", !ok);
+    return ok;
+  }
+
+  /* ---------- 报价联动 ---------- */
+  function fmtMoney(v){ return isFinite(v) ? v.toFixed(2) : ""; }
+  function syncQuote(formatActive){
+    var pRaw = els.premium.value.trim(), sRaw = els.sale.value.trim();
+    els.sale.placeholder = fmtMoney(remainingCNY) || "0.00";
+    if (lastEdited === "sale"){
+      var s = parseFloat(sRaw);
+      if (isFinite(s)){
+        var p = s - remainingCNY;
+        els.premium.value = fmtMoney(p);
+        if (formatActive) els.sale.value = fmtMoney(s);
+        paintPremium(p);
+      } else { els.premium.value = ""; paintPremium(NaN); }
+      return;
+    }
+    if (pRaw === ""){ els.sale.value = ""; paintPremium(0); return; }
+    var prem = parseFloat(pRaw);
+    if (isFinite(prem)){
+      els.sale.value = fmtMoney(remainingCNY + prem);
+      if (formatActive) els.premium.value = fmtMoney(prem);
+      paintPremium(prem);
+    } else { els.sale.value = ""; paintPremium(NaN); }
+  }
+  function paintPremium(v){
+    els.premium.classList.remove("pos","neg");
+    if (isFinite(v) && v > 0) els.premium.classList.add("pos");
+    else if (isFinite(v) && v < 0) els.premium.classList.add("neg");
+  }
+  els.premium.addEventListener("input", function(){ lastEdited = "premium"; syncQuote(false); });
+  els.sale.addEventListener("input", function(){ lastEdited = "sale"; validate(els.sale,false); syncQuote(false); });
+  els.premium.addEventListener("blur", function(){ syncQuote(true); });
+  els.sale.addEventListener("blur", function(){ syncQuote(true); });
+
+  /* ---------- 主计算（与原版口径一致） ---------- */
+  function calculate(){
+    var price = parseFloat(els.price.value); price = (isFinite(price) && price >= 0) ? price : 0;
+    var rate = parseFloat(els.customRate.value); rate = (isFinite(rate) && rate > 0) ? rate : 0;
+    var days = cycleDays();
+    var due = new Date(els.dueDate.value), trade = new Date(els.tradeDate.value);
+
+    var total = price * rate;
+    els.pricePreview.textContent = "≈ " + total.toFixed(2) + " 元";
+    els.totalCNY.textContent = "¥" + total.toFixed(2);
+    els.daily.textContent = "¥" + (days > 0 && rate > 0 ? (price/days*rate).toFixed(2) : "0.00");
+    els.tlTrade.textContent = els.tradeDate.value ? els.tradeDate.value.replace(/-/g,"/") : "—";
+    els.tlDue.textContent = els.dueDate.value ? els.dueDate.value.replace(/-/g,"/") : "—";
+
+    if (isNaN(due.getTime()) || isNaN(trade.getTime())){
+      remainingCNY = 0;
+      els.finalValue.textContent = "0.00";
+      els.origValue.textContent = "请填日期";
+      els.days.textContent = "--";
+      els.pct.textContent = "--";
+      els.bar.style.width = "0%";
+      els.ring.style.strokeDashoffset = RING_LEN;
+      syncQuote(false);
+      return;
+    }
+    // 剩余天数 = 到期日 − 交易日（向上取整）
+    var diffDays = Math.ceil((due - trade) / 86400000);
+    // 剩余价值 = 续费价格 ÷ 周期天数 × 剩余天数 × 汇率
+    var valOrig = 0, valCNY = 0;
+    if (diffDays > 0){ valOrig = price / days * diffDays; valCNY = valOrig * rate; }
+
+    var pct, ringPct;
+    if (diffDays <= 0){ pct = 0; ringPct = 0; }
+    else if (diffDays >= days){ pct = Math.round(diffDays/days*100); ringPct = 100; }
+    else { pct = Math.max(1, Math.round(diffDays/days*100)); ringPct = pct; }
+
+    remainingCNY = valCNY;
+    els.finalValue.textContent = valCNY.toFixed(2);
+    els.origValue.textContent = valOrig.toFixed(2) + " " + els.currency.value;
+    els.days.textContent = diffDays > 0 ? diffDays : "0";
+    els.pct.textContent = pct + "%";
+    els.bar.style.width = ringPct + "%";
+    els.ring.style.strokeDashoffset = RING_LEN * (1 - ringPct/100);
+    syncQuote(false);
+  }
+
+  /* ---------- 汇率 ---------- */
+  function setRate(rate, note){
+    els.customRate.value = rate.toFixed(4);
+    if (note) els.rateNote.innerHTML = note;
+    calculate();
+  }
+  // 带超时的 JSON 请求：单个接口卡住（连不上/被限速）时到点自动放弃
+  function fetchJSON(url, ms){
+    var ctrl = ("AbortController" in window) ? new AbortController() : null;
+    var timer = null, opts = { cache:"no-store" };
+    if (ctrl){
+      opts.signal = ctrl.signal;
+      timer = setTimeout(function(){ ctrl.abort(); }, ms);
+    }
+    function done(){ if (timer) clearTimeout(timer); }
+    return fetch(url, opts).then(function(r){
+      done();
+      if (!r.ok) throw new Error("http " + r.status);
+      return r.json();
+    }).catch(function(e){ done(); throw e; });
+  }
+  // 汇率数据源：含国内镜像（npmmirror / jsDelivr 备用节点），从国内网络也能直连。
+  // 全部同时发出请求，哪个先返回有效数据就用哪个——某个节点被墙/卡住也不会拖住其他节点。
+  function rateSources(base){
+    var lower = base.toLowerCase();
+    function fromTable(key){
+      return function(d){
+        var v = d && d[key] ? d[key].cny : null;
+        return (typeof v === "number" && v > 0) ? { rate:v, date:(d && d.date) || "" } : null;
+      };
+    }
+    function fromRates(d){
+      var v = d && d.rates ? d.rates.CNY : null;
+      return (typeof v === "number" && v > 0) ? { rate:v, date:(d && d.date) || "" } : null;
+    }
+    function fromFloatRates(d){
+      var e = d && d.cny ? d.cny : null;
+      var v = e ? parseFloat(e.rate) : NaN;
+      return (isFinite(v) && v > 0) ? { rate:v, date:"" } : null;
+    }
+    var pkg = "@fawazahmed0/currency-api@latest/v1/currencies/" + lower + ".json";
+    return [
+      { name:"npmmirror 国内镜像", url:"https://registry.npmmirror.com/@fawazahmed0/currency-api/latest/files/v1/currencies/" + lower + ".json", pick:fromTable(lower) },
+      { name:"currency-api", url:"https://fastly.jsdelivr.net/npm/" + pkg, pick:fromTable(lower) },
+      { name:"currency-api", url:"https://gcore.jsdelivr.net/npm/" + pkg, pick:fromTable(lower) },
+      { name:"currency-api", url:"https://unpkg.com/" + pkg, pick:fromTable(lower) },
+      { name:"currency-api", url:"https://latest.currency-api.pages.dev/v1/currencies/" + lower + ".json", pick:fromTable(lower) },
+      { name:"currency-api", url:"https://cdn.jsdelivr.net/npm/" + pkg, pick:fromTable(lower) },
+      { name:"ExchangeRate-API", url:"https://open.er-api.com/v6/latest/" + base, pick:fromRates },
+      { name:"ExchangeRate-API", url:"https://api.exchangerate-api.com/v4/latest/" + base, pick:fromRates },
+      { name:"Frankfurter（欧洲央行）", url:"https://api.frankfurter.dev/v1/latest?base=" + base + "&symbols=CNY", pick:fromRates },
+      { name:"FloatRates", url:"https://www.floatrates.com/daily/" + lower + ".json", pick:fromFloatRates }
+    ];
+  }
+  // 并行竞速：同时请求全部数据源，第一个返回有效汇率的获胜；全部失败才算失败
+  function raceSources(list){
+    return new Promise(function(resolve, reject){
+      var left = list.length, settled = false;
+      if (!left){ reject(new Error("no sources")); return; }
+      list.forEach(function(s){
+        fetchJSON(s.url, 9000).then(function(d){
+          var v = s.pick(d);
+          if (!v || typeof v.rate !== "number" || !isFinite(v.rate) || v.rate <= 0) throw new Error("bad data");
+          if (!settled){ settled = true; resolve({ rate:v.rate, src:s.name, date:v.date || "" }); }
+        }).catch(function(){
+          left--;
+          if (!left && !settled){ settled = true; reject(new Error("all sources failed")); }
+        });
+      });
+    });
+  }
+  var fetchingRate = false, rateSeq = 0;
+  function fetchRate(userClick){
+    var base = els.currency.value;
+    els.rateEq.textContent = "1 " + base + " =";
+    if (base === "CNY"){ setRate(1, "人民币计价，汇率固定为 1。"); return; }
+    if (userClick && fetchingRate) return; // 正在刷新时连点忽略；刷完可无限次再刷
+    fetchingRate = true;
+    var seq = ++rateSeq;
+    els.refreshBtn.classList.add("spinning");
+    els.apiLabel.textContent = "刷新中…";
+    function settle(){
+      if (seq !== rateSeq) return; // 期间已切换币种，按钮状态交给新请求
+      fetchingRate = false;
+      els.refreshBtn.classList.remove("spinning");
+      els.apiLabel.textContent = "刷新汇率";
+    }
+    raceSources(rateSources(base)).then(function(res){
+      if (seq !== rateSeq) return; // 过期结果丢弃
+      var now = new Date();
+      var hh = String(now.getHours()).padStart(2,"0"), mm = String(now.getMinutes()).padStart(2,"0");
+      var dateTxt = res.date ? "，数据日期 " + res.date : "";
+      setRate(res.rate, "已更新实时汇率：1 " + base + " ≈ " + res.rate.toFixed(4) + " CNY（来源 " + res.src + dateTxt + "，" + hh + ":" + mm + " 更新），也可手动改成你成交用的汇率。");
+      if (userClick) showToast("汇率已更新");
+    }).catch(function(){
+      if (seq !== rateSeq) return;
+      var cur = parseFloat(els.customRate.value);
+      if (isFinite(cur) && cur > 0){
+        // 手动刷新失败：保留当前汇率并把原因写在说明里，不再只闪一下提示
+        els.rateNote.textContent = "刷新失败：几个汇率接口都没连上（多为网络受限），已保留当前汇率 " + cur.toFixed(4) + "。检查网络后再点「刷新汇率」，或直接手动填入成交汇率。";
+        if (userClick) showToast("刷新失败，已保留当前汇率");
+        calculate();
+      } else {
+        var fb = FALLBACK_RATES[base] || 0;
+        if (fb > 0){
+          setRate(fb, "实时汇率获取失败，已填入 " + FALLBACK_DATE + " 的参考汇率 " + fb.toFixed(4) + "，请按实际成交汇率核对修改。");
+        } else { showToast("获取汇率失败"); calculate(); }
+      }
+    }).then(settle);
+  }
+  els.refreshBtn.addEventListener("click", function(){ fetchRate(true); });
+
+  /* ---------- 事件 ---------- */
+  function onInput(){ calculate(); }
+  [els.price, els.dueDate, els.tradeDate, els.customRate].forEach(function(el){
+    el.addEventListener("input", onInput);
+    el.addEventListener("change", onInput);
+  });
+  els.price.addEventListener("input", function(){ validate(els.price,false); });
+  els.customRate.addEventListener("input", function(){ validate(els.customRate,false); });
+  document.querySelectorAll('input[name="cycle"]').forEach(function(r){ r.addEventListener("change", onInput); });
+  els.currency.addEventListener("change", function(){
+    els.symbol.textContent = SYMBOLS[els.currency.value] || els.currency.value;
+    els.customRate.value = "";
+    fetchRate(false);
+  });
+
+  els.finalBox.addEventListener("click", function(){
+    copyText(els.finalValue.textContent.trim(), function(){
+      els.copyTip.classList.add("show");
+      setTimeout(function(){ els.copyTip.classList.remove("show"); }, 1500);
+    });
+  });
+  els.finalBox.addEventListener("keydown", function(e){
+    if (e.key === "Enter" || e.key === " "){ e.preventDefault(); els.finalBox.click(); }
+  });
+
+  /* ---------- 复制文本 ---------- */
+  $("copyBtn").addEventListener("click", function(){
+    var price = els.price.value || "0";
+    var cur = els.currency.value;
+    var rate = els.customRate.value || "0";
+    var cnyPrice = (parseFloat(price) * parseFloat(rate) || 0).toFixed(2);
+    var valOrig = els.origValue.textContent.split(" ")[0];
+    var premium = els.premium.value === "" ? "0.00" : els.premium.value;
+    var sale = els.sale.value === "" ? els.finalValue.textContent : els.sale.value;
+    var md = "## VPS 剩余价值\n"
+      + "- 交易日期：" + (els.tradeDate.value || "—") + "\n"
+      + "- 外币汇率：1 " + cur + " ≈ " + rate + " CNY\n"
+      + "- 续费价格：" + price + " " + cur + " / " + cycleText() + "（约 " + cnyPrice + " 元）\n"
+      + "- 剩余天数：" + els.days.textContent + " 天（" + (els.dueDate.value || "—") + " 到期）\n"
+      + "- 剩余价值：" + els.finalValue.textContent + " 元（约 " + valOrig + " " + cur + "）\n"
+      + "- 溢价 / 总价：" + premium + " 元 / " + sale + " 元";
+    copyText(md, function(){
+      var btn = $("copyBtn"), label = $("copyBtnLabel");
+      label.textContent = "已复制 ✓";
+      btn.classList.add("done");
+      setTimeout(function(){ label.textContent = "复制文本详情"; btn.classList.remove("done"); }, 1600);
+      showToast("详情已复制，去粘贴吧");
+    });
+  });
+
+  /* ---------- 生成分享图片 ---------- */
+  var modal = $("imageModal"), genImg = $("generatedImage"), genUrl = "";
+  function fillShareCard(){
+    $("scDate").textContent = els.tradeDate.value ? els.tradeDate.value.replace(/-/g,"/") : "—";
+    $("scValue").textContent = els.finalValue.textContent;
+    $("scOrig").textContent = "≈ " + els.origValue.textContent;
+    $("scFill").style.width = els.bar.style.width || "0%";
+    var rate = els.customRate.value || "0";
+    $("scPrice").textContent = (els.price.value || "0") + " " + els.currency.value + "（约 ¥" + ((parseFloat(els.price.value)||0)*(parseFloat(rate)||0)).toFixed(2) + "）";
+    $("scCycle").textContent = cycleText();
+    $("scDays").textContent = els.days.textContent + " 天";
+    $("scDue").textContent = els.dueDate.value ? els.dueDate.value.replace(/-/g,"/") : "—";
+    $("scRate").textContent = "1 " + els.currency.value + " ≈ " + rate + " CNY";
+    var prem = parseFloat(els.premium.value);
+    var row = $("scQuoteRow");
+    if (isFinite(prem) && prem !== 0){
+      row.style.display = "";
+      $("scQuote").textContent = prem.toFixed(2) + " 元 / " + (els.sale.value || "—") + " 元";
+    } else row.style.display = "none";
+  }
+  function openModal(){
+    modal.classList.add("open");
+    $("modalLoading").style.display = "";
+    genImg.style.display = "none";
+    $("modalActions").style.display = "none";
+    $("modalTip").style.display = "none";
+  }
+  function closeModal(){
+    modal.classList.remove("open");
+    if (genUrl){ URL.revokeObjectURL(genUrl); genUrl = ""; }
+  }
+  $("closeImageModalBtn").addEventListener("click", closeModal);
+  modal.addEventListener("click", function(e){ if (e.target === modal) closeModal(); });
+  document.addEventListener("keydown", function(e){ if (e.key === "Escape") closeModal(); });
+
+  function fallbackCanvasImage(){
+    // 库不可用时用 Canvas 手绘简版卡片兜底
+    var c = document.createElement("canvas"); c.width = 1080; c.height = 640;
+    var x = c.getContext("2d");
+    x.fillStyle = "#0B0B0E"; x.fillRect(0,0,1080,640);
+    x.strokeStyle = "rgba(232,193,90,.5)"; x.lineWidth = 3; x.strokeRect(6,6,1068,628);
+    x.fillStyle = "#A89F8D"; x.font = "700 26px sans-serif"; x.fillText("VPS 剩余价值 · RMB", 64, 84);
+    x.fillStyle = "#E8C15A"; x.font = "800 130px sans-serif"; x.fillText("¥" + els.finalValue.textContent, 60, 240);
+    x.font = "600 30px sans-serif"; x.fillStyle = "#EDE6D6";
+    x.fillText("剩余 " + els.days.textContent + " 天 · 到期 " + (els.dueDate.value||"—"), 64, 320);
+    x.fillText("续费 " + (els.price.value||"0") + " " + els.currency.value + " / " + cycleText(), 64, 380);
+    x.fillText("≈ " + els.origValue.textContent, 64, 440);
+    x.fillStyle = "rgba(245,240,224,.45)"; x.font = "22px sans-serif";
+    x.fillText("剩余价值 = 续费价格 ÷ 周期天数 × 剩余天数 × 汇率，剩余天数 = 到期日 − 交易日（向上取整）", 64, 580);
+    return new Promise(function(res){ c.toBlob(res, "image/png"); });
+  }
+
+  $("imgBtn").addEventListener("click", function(){
+    fillShareCard();
+    openModal();
+    var node = $("shareCard");
+    var done = function(blob){
+      if (!blob){ closeModal(); showToast("生成出错，请重试"); return; }
+      if (genUrl) URL.revokeObjectURL(genUrl);
+      genUrl = URL.createObjectURL(blob);
+      genImg.src = genUrl;
+      $("downloadImgBtn").href = genUrl;
+      $("modalLoading").style.display = "none";
+      genImg.style.display = "";
+      $("modalActions").style.display = "";
+      $("modalTip").style.display = "";
+    };
+    if (window.htmlToImage && htmlToImage.toBlob){
+      htmlToImage.toBlob(node, { pixelRatio: 2, cacheBust: true }).then(done).catch(function(){ fallbackCanvasImage().then(done); });
+    } else {
+      fallbackCanvasImage().then(done);
+    }
+  });
+
+  /* ---------- 初始化 ---------- */
+  els.symbol.textContent = SYMBOLS[els.currency.value] || "$";
+  fetchRate(false);
+  calculate();
+})();
+</script>
+</body>
+</html>
