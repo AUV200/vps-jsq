@@ -100,12 +100,6 @@ docker build -t vps-jsq .
 docker run -d --name vps-jsq -p 8080:80 --restart unless-stopped vps-jsq
 ```
 
-**直接拉现成镜像（免构建）：** 代码推送到 GitHub 后，Actions 会自动把镜像推到 GHCR，之后在任何装了 Docker 的机器上一行就能跑：
-
-```bash
-docker run -d --name vps-jsq -p 8080:80 --restart unless-stopped ghcr.io/auv200/vps-jsq:latest
-```
-
 常用管理命令：
 
 ```bash
@@ -130,7 +124,6 @@ docker compose logs -f   # 看访问日志
 | `style.css` | 全部样式：黑金主题、深 / 浅色、响应式排版 |
 | `app.js` | 全部逻辑：剩余价值计算、实时汇率、复制与分享图 |
 | `docs/screenshots/` | README 用的界面截图，`preview.png` 在这里面 |
-| `.github/workflows/` | 自动构建脚本：推送代码后自动把 Docker 镜像构建好并推送到 GHCR（`ghcr.io/auv200/vps-jsq`） |
 | `Dockerfile` / `docker-compose.yml` | Docker 部署用 |
 | `wrangler.toml` | Cloudflare Workers 部署用 |
 | `LICENSE` | Apache-2.0 许可证（长版，含专利授权、商用与免责条款） |
@@ -142,4 +135,3 @@ docker compose logs -f   # 看访问日志
 ---
 
 本项目开源于 GitHub / [@AUV Space](https://auv8.top/)
-
