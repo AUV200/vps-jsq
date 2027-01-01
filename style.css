@@ -196,7 +196,7 @@
 
   /* ---------- quote ---------- */
   .quote-grid{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px;align-items:end}
-  .swap{align-self:center;width:28px;height:28px;border-radius:50%;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;font-weight:900;font-size:14.5px;margin-bottom:3px}
+  .swap{align-self:end;width:28px;height:28px;border-radius:50%;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;font-weight:900;font-size:14.5px;margin-bottom:5px}
   .q-input{display:flex;align-items:center;border:1.5px solid var(--line);border-radius:10px;background:var(--surface-2);overflow:hidden}
   .q-input:focus-within{border-color:var(--accent);background:var(--surface)}
   .q-input .pfx{padding-left:10px;font-weight:800;color:var(--ink-3);font-size:15px}
@@ -285,7 +285,7 @@
     .money input{font-size:16px}
     input[type="date"].din{-webkit-appearance:none;appearance:none;font-size:14px;padding:7px 8px;min-height:38px}
     .quote-grid{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:6px}
-    .swap{width:24px;height:24px;font-size:13px}
+    .swap{width:24px;height:24px;font-size:13px;margin-bottom:7px}
     .actions{grid-template-columns:1fr 1fr}
     .btn{font-size:14px;padding:8px 8px;min-height:38px}
   }
